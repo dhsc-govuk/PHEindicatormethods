@@ -806,6 +806,7 @@ calculate_trend_logistic_regression <- function(denominator, numerator,
     x2_denominator <- sum_c * (sum_d - sum_c)  * (sum_d * sum_dt_2 - dt2)
 
     x2 <- x2_numerator / x2_denominator
+    x2[is.nan(x2)] <- 0
 
     return(x2)
 
