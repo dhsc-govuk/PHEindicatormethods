@@ -69,6 +69,7 @@ DG et al. (eds). Statistics with confidence (2nd edn). London: BMJ Books;
 \seealso{
 Other PHEindicatormethods package functions: 
 \code{\link{assign_funnel_significance}()},
+\code{\link{assign_trend_markers}()},
 \code{\link{calculate_ISRate}()},
 \code{\link{calculate_ISRatio}()},
 \code{\link{calculate_dsr}()},

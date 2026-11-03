@@ -78,6 +78,7 @@ phe_quantile(df, vals, nquantiles = 5L, invert=FALSE)
 \seealso{
 Other PHEindicatormethods package functions: 
 \code{\link{assign_funnel_significance}()},
+\code{\link{assign_trend_markers}()},
 \code{\link{calculate_ISRate}()},
 \code{\link{calculate_ISRatio}()},
 \code{\link{calculate_dsr}()},

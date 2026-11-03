@@ -166,6 +166,7 @@ life expectancy estimation. J Epidemiol Community Health 2004;58:243-249 \cr \cr
 \seealso{
 Other PHEindicatormethods package functions: 
 \code{\link{assign_funnel_significance}()},
+\code{\link{assign_trend_markers}()},
 \code{\link{calculate_ISRate}()},
 \code{\link{calculate_ISRatio}()},
 \code{\link{calculate_dsr}()},
