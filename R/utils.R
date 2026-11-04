@@ -764,13 +764,9 @@ calculate_trend_logistic_regression <- function(denominator, numerator,
 
   if (trend_calculation == 'trend_direction'){
 
-    value <- numerator / denominator
+    N <- length(numerator)
 
-
-    N <- length(value)
-
-
-    log_x <- log(value / (1 - value))
+    log_x <- log((numerator + 0.5) / (denominator - numerator + 0.5))
     sum_log_x <- sum(log_x)
     sum_log_x_t <- sum(log_x * year_col)
     sum_t <- sum(year_col)

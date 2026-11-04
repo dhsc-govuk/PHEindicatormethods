@@ -268,15 +268,14 @@ assign_trend_markers <- function(data,
       }
     }
 
-    df_sub <- df[(n_rows - 4):n_rows, ]
-
-
     if (n_rows < 5) {
       df$recent_trend[n_rows] <- "Cannot be calculated"
       df$recent_trend_reason[n_rows] <- "Not enough data points"
 
       return(df)
     }
+
+    df_sub <- df[(n_rows - 4):n_rows, ]
 
     if (value_type == "other") {
       values <- df_sub[[value]] / multiplier
