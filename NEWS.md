@@ -1,3 +1,6 @@
+## PHEindicatormethods vDevelopment
+Adding in new feature for the methods of aggregation used for public health indicators.
+
 ## PHEindicatormethods v2.1.2
 Allows phe_life_expectancy function to be executed with any number of agebands. 
 
