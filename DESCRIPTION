@@ -29,6 +29,7 @@ Authors@R: c(person("Georgina", "Anderson", email = "georgina.anderson@dhsc.gov.
              person("Joshua", "Woolner ", role = c("ctb")),
              person("Charlotte", "Fellows ", email = "charlotte.fellows@dhsc.gov.uk", role = c("ctb")),
              person("Olivia", "Box Power", email = "Olivia.BoxPower@dhsc.gov.uk", role = c("ctb")),
+             person("Sam", "Dunn", email = "sam.dunn@dhsc.gov.uk", role = c("ctb")),
              person("Paul", "Fryers ", email = "paul.fryers@dhsc.gov.uk", role = c("rev")),
              person("Department of Health and Social Care", role = c("cph"))
              )

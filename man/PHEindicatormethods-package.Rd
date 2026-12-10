@@ -32,6 +32,7 @@ Other contributors:
   \item Joshua Woolner [contributor]
   \item Charlotte Fellows \email{charlotte.fellows@dhsc.gov.uk} [contributor]
   \item Olivia Box Power \email{Olivia.BoxPower@dhsc.gov.uk} [contributor]
+  \item Sam Dunn \email{sam.dunn@dhsc.gov.uk} [contributor]
   \item Paul Fryers \email{paul.fryers@dhsc.gov.uk} [reviewer]
   \item Department of Health and Social Care [copyright holder]
 }
