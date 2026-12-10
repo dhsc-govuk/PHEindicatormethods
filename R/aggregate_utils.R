@@ -35,8 +35,8 @@ check_column_in_dataframe <- function(df, column_name) {
     error <- ""
   } else {
     error <- paste("could not find the column ", column_name, " in ",
-                   deparse(substitute(df)),
-                   sep = ""
+      deparse(substitute(df)),
+      sep = ""
     )
   }
   error
@@ -52,7 +52,6 @@ check_column_in_dataframe <- function(df, column_name) {
 #'
 #' @author , \email{@@dhsc.gov.uk}
 check_duplicates <- function(vec) {
-
   if (n_distinct(vec) < length(vec)) {
     error <- paste0(
       "duplicate sources areas were found, ",
@@ -84,12 +83,47 @@ check_years <- function(years) {
   }
 
   # Check giving sequence of years
-  if (any(is.na(years)) || !identical((min(years):max(years)), as.integer(years))) {
-    error <- "years must be a single numeric value or a sequence in the format minyear:maxyear"
+  if (any(is.na(years)) || !identical(
+    (min(years):max(years)),
+    as.integer(years)
+  )) {
+    error <- paste0(
+      "years must be a single numeric value or a sequence in the",
+      "format minyear:maxyear"
+    )
     return(error)
   }
   error
 }
+# _____________________________________________________________________________#
+# TODO: check_years correct description and parameters
+#' @title check sex
+#' @description Check years are the correct format
+#'
+#' @param years year column or vector; numeric; no default
+#' @return returns an text string of error if the column does not exist.
+#'
+#' @noRd
+#'
+#' @author , \email{@@dhsc.gov.uk}
+check_sex <- function(sex) {
+  if ((length(sex) != 1) || (!(sex %in% c("Persons", "Male", "Female")))) {
+    error <- "sex needs to be 'Persons', 'Male' or 'Female'"
+  } else {
+    error <- ""
+  }
+}
+# _____________________________________________________________________________#
+# TODO: check_years correct description and parameters
+#' @title check years
+#' @description Check years are the correct format
+#'
+#' @param years year column or vector; numeric; no default
+#' @return returns an text string of error if the column does not exist.
+#'
+#' @noRd
+#'
+#' @author , \email{@@dhsc.gov.uk}
 
 # _____________________________________________________________________________#
 #' @title check aggregation inputs
@@ -153,7 +187,8 @@ check_aggregate_data_inputs <- function(data,
 
 
   # check required area in lookup
-  if (length(required_area) != 1 || !is.character(required_area) || is.na(required_area)) {
+  if (length(required_area) != 1 || !is.character(required_area) ||
+    is.na(required_area)) {
     required_area_error <- "required_area must be a length 1 character vector"
   } else if (!(required_area %in% names(population_proportions))) {
     required_area_error <- area_not_in_custom_lkp(required_area)
@@ -199,7 +234,8 @@ check_aggregate_data_inputs <- function(data,
       statistic_field_error <- check_column_in_dataframe(statistic, data)
     }
 
-    if (identical(statistic_field_error, "") && !is.numeric(data[[statistic]])) {
+    if (identical(statistic_field_error, "") &&
+      !is.numeric(data[[statistic]])) {
       statistic_field_error <- "statistic field must be numeric"
     }
   } else {
@@ -208,8 +244,12 @@ check_aggregate_data_inputs <- function(data,
 
   # check data frame has data in relevant columns, i.e. not all NAs - only
   # if fields are identified
-  if (numerator_field_error == "" & denominator_field_error == "" & statistic_field_error == "") {
-    no_data_error <- check_df_data(data, value_type, numerator, denominator, statistic)
+  if (numerator_field_error == "" & denominator_field_error == "" &
+    statistic_field_error == "") {
+    no_data_error <- check_df_data(
+      data, value_type, numerator, denominator,
+      statistic
+    )
   } else {
     no_data_error <- ""
   }
@@ -230,7 +270,7 @@ check_aggregate_data_inputs <- function(data,
   population_proportions_error <- check_population_proportions(population_proportions)
 
   if (identical(source_area_field_error, "") &&
-      identical(population_proportions_error, "")) {
+    identical(population_proportions_error, "")) {
     # Find areas in both data and lookup
     custom_pops_source <- attr(population_proportions, "source", exact = TRUE)
     areas_data_lkp <- any(data[[source_area]] %in% population_proportions[[custom_pops_source]])
@@ -277,4 +317,4 @@ check_aggregate_data_inputs <- function(data,
 
   output
 }
-#______________________________________________________________________________#
+# ______________________________________________________________________________#
