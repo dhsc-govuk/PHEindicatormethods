@@ -219,8 +219,12 @@ age_contents_short <- c(0L, 1L, 5L, 10L, 15L, 20L, 25L, 30L, 35L,
                         40L, 45L, 50L, 55L, 60L, 65L, 70L, 75L, 80L, 85L)
 
 missing_warning     <- capture_warnings(
-  test_missing_ageband <- phe_life_expectancy(df_missing_age, deaths, pop, age,
-                                              age_contents = age_contents_short))
+  test_missing_ageband <- phe_life_expectancy(
+    filter(
+      df_grouped_with_warnings, area %in% c("Good data", "Missing age band")
+    ),
+    deaths, pop, age)
+  )
 wideci_warning <- capture_warnings(
   test_widecis <- phe_life_expectancy(df_widecis_plus, deaths, pops, startage, confidence = c(0.95, 0.998)))
 multi_warnings      <- capture_warnings(
@@ -245,10 +249,10 @@ test_that("LE and CIs calculate correctly",{
   expect_equal(round(test4[, cols_to_test], n), round(answer1, n),
                info = "custom age bands in wrong order")
   expect_equal(round(test5[, cols_to_test], n), round(answer1[3, ], n),
-               check.attributes = FALSE, #because the row names are different and we are only interested in values
+               ignore_attr = TRUE, #because the row names are different and we are only interested in values
                info = "return single age band")
   expect_equal(test6, answer2,
-               check.attributes = FALSE, #because the row names are different and we are only interested in values
+               ignore_attr = TRUE, #because the row names are different and we are only interested in values
                info = "type = 'full' with two filters")
   expect_equal(sum(!is.na(test_neg[, cols_to_test])), 0,
                info = "negative deaths produces only NAs")
@@ -260,8 +264,9 @@ test_that("LE and CIs calculate correctly",{
                info = "missing age band produces only NAs")
   expect_equal(nrow(test_grouped_with_warnings), nrow(df_grouped_with_warnings),
                info = "correct number of rows for grouped calcs")
-  expect_equivalent(test7[, c("lowercl", "uppercl")],
-                    test8[, c("lower99_8cl", "upper99_8cl")])
+  expect_equal(test7[, c("lowercl", "uppercl")],
+               test8[, c("lower99_8cl", "upper99_8cl")],
+               ignore_attr = TRUE)
   expect_equal(round(test_widecis[, c("value", "lower95_0cl", "upper95_0cl")], n),
                round(answer_widecis, n),
                info = "suppress wide CI > 20")
@@ -307,7 +312,7 @@ test_that("LE - warnings are generated when invalid arguments are used",{
   expect_match(low_pops_warning,
                "some groups have a total population of less than 5,000; outputs have been suppressed to NAs")
   expect_match(missing_warning,
-               "some groups contain a different number of age bands than 20; life expectancy cannot be calculated for these\\. These groups will contain NAs\\.")
+               "some groups do not contain records for all age bands; life expectancy cannot be calculated for these\\. These groups will contain NAs\\.")
   expect_match(wideci_warning,
                "some age bands have more deaths than population; outputs have been suppressed to NAs",
                all = FALSE)
@@ -318,7 +323,7 @@ test_that("LE - warnings are generated when invalid arguments are used",{
                all = FALSE)
   expect_match(multi_warnings, "some age bands have a zero or less population; outputs have been suppressed to NAs",
                all = FALSE)
-  expect_match(multi_warnings, "some groups contain a different number of age bands than 20; life expectancy cannot be calculated for these\\. These groups will contain NAs\\.",
+  expect_match(multi_warnings, "some groups do not contain records for all age bands; life expectancy cannot be calculated for these\\. These groups will contain NAs\\.",
                all = FALSE)
   expect_match(multi_warnings, "some age bands have more deaths than population; outputs have been suppressed to NAs",
                all = FALSE)

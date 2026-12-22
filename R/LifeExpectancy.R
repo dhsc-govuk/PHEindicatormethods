@@ -19,7 +19,7 @@
 #' @param type type of output; can be "standard" or "full" (full contains
 #'   added details on the calculation within the dataframe); quoted
 #'   string; default full
-#' @inheritParams phe_dsr
+#' @inheritParams calculate_dsr
 #' @return returns a data frame containing the life expectancies and confidence intervals
 #'         for each le_age requested.  When type = 'full' additionally returns the cumulative
 #'         populations and deaths used in each LE calculation and metadata indicating parameters passed.
@@ -76,7 +76,6 @@
 #' (6) Eayres DP, Williams ES. Evaluation of methodologies for small area
 #' life expectancy estimation. J Epidemiol Community Health 2004;58:243-249 \cr \cr
 #'
-#' @inheritParams phe_dsr
 #' @import dplyr
 #' @importFrom purrr map_chr
 #' @importFrom tibble as_tibble
@@ -269,7 +268,7 @@ phe_life_expectancy <- function(data, deaths, population, startage,
   }
 
   # check for all rows per group
-  number_age_bands <- 20 #length(age_contents)
+  number_age_bands <- length(age_contents)
   incomplete_areas <- as_tibble(data) %>%
     group_by(across(all_of(group_vars(data)))) %>%
     count()
@@ -283,7 +282,13 @@ phe_life_expectancy <- function(data, deaths, population, startage,
     filter(n != number_age_bands) %>%
     select(!c("n"))
   if (nrow(incomplete_areas) > 0) {
-          warning("some groups contain a different number of age bands than 20; life expectancy cannot be calculated for these. These groups will contain NAs.")
+          warning(
+            paste0(
+              "some groups do not contain records for all age bands; ",
+              "life expectancy cannot be calculated for these. ",
+              "These groups will contain NAs."
+            )
+          )
 
           # Insert NAs into output fields to be row bound to the final output at end
           if (length(group_vars(data)) > 0) {
