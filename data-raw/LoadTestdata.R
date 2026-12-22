@@ -19,6 +19,8 @@ library(usethis)
 # esp2013
 esp2013 <- c(5000,5500,5500,5500,6000,6000,6500,7000,7000,7000,7000,6500,6000,5500,5000,4000,2500,1500,1000)
 
+#YLL_LE five year age bands
+YLL_LE_5yr<- read_excel("tests/testthat/YLL_LE.xlsx", sheet="yll_le_5yr", col_names=TRUE)
 
 ##############
 ## INTERNAL ##
@@ -196,6 +198,9 @@ test_DSR_nonind_err2 <- test_DSR_nonind
 test_DSR_nonind_err2$esp2013[1] <- 1
 
 
+# YLL
+test_yll <- read_excel("tests/testthat/testdata_yll.xlsx")
+
 # SII
 SII_test_data <- read_excel("tests/testthat/testdata_SII.xlsx")
 
@@ -209,7 +214,7 @@ SII_test_grouped <- SII_test_data %>%
 ########################################
 
 # SAVE EXTERNALLY AVAILABLE DATA IN data\XXXXXX.rda - data available to user
-usethis::use_data(esp2013, LE_data, DSR_data, prevalence_data,
+usethis::use_data(esp2013, LE_data, DSR_data, prevalence_data,YLL_LE_5yr,
                   internal=FALSE, overwrite=TRUE)
 
 
@@ -224,6 +229,7 @@ usethis::use_data(qnames, test_BW,
                   test_err1, test_err2, test_err2_esp,
                   test_err3, test_err4, test_DSR_results,
                   test_ISR_refdata, test_ISR_results, test_ISR_ownref, test_ISR_lookup,
+                  test_yll,
                   SII_test_data, SII_test_grouped,
                   test_funnel_inputs, test_funnel_outputs, test_funnel_outputs_axis_variation,
                   test_funnel_ratio_inputs, test_funnel_ratio_outputs,
