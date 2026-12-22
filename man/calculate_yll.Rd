@@ -16,8 +16,8 @@ calculate_yll(
 )
 }
 \arguments{
-\item{data}{data.frame containing the data to be standardised, pre-grouped if
-multiple YLL required; unquoted string; no default}
+\item{data}{data.frame containing the data to calcuate YLL for, pre-grouped
+if multiple YLL required; unquoted string; no default}
 
 \item{x}{field name from data containing the observed number of events for
 each standardisation category (eg ageband) within each grouping set (eg
@@ -27,7 +27,7 @@ area); unquoted string; no default}
 standardisation category (eg ageband) within each grouping set (eg area);
 unquoted string; no default}
 
-\item{yll}{field name from data containing  the years of life lost for each
+\item{yll}{field name from data containing the years of life lost for each
 standardisation category (eg ageband) within each grouping set (eg area)
 unquoted string; no default}
 
@@ -45,16 +45,20 @@ CIs; numeric; default 0.95}
 
 \item{multiplier}{the multiplier used to express the final values (eg 100,000
 = rate per 100,000); numeric; default 100,000}
+
+\item{method}{the method used to calculate the YLL, either \code{static} or
+\code{dynamic}, identifying whether the baseline age-specific YLLs passed to
+the function use a fixed or dynamic LE. Default = NULL.}
 }
 \value{
 When type = "full", returns a tibble of total counts, total
-populations, directly standardised rates, lower confidence limits, upper
+populations, YLL aggregate values, lower confidence limits, upper
 confidence limits, confidence level, statistic and method for each grouping
 set
 }
 \description{
 Calculates years of life lost rates with confidence limits using Dobson &
-Byar's (YLL variation) method.
+Byar's method.
 }
 \section{Notes}{
  For total counts >= 10 Byar's method (1) is applied using the
@@ -74,14 +78,21 @@ df <- data.frame(
   obs = sample(200, 19 * 2 * 3 * 4, replace = TRUE),
   pop = sample(10000:20000, 19 * 2 * 3 * 4, replace = TRUE),
   esp2013 = rep(esp2013, 24)
-)
+) |>
+left_join(
+  YLL_BaselineLEs_5yr,
+  by = c("ageband" = "AgeBandMin",
+         "sex" = "Sex_char")
+) |>
+group_by(indicatorid, year, sex)
 
 calculate_yll(
   data = df,
   x = obs,
   n = pop,
-  yll = YLL_Baseline_LE75_5yr,
-  stdpop = esp2013
+  yll = YLL_Baseline_LE75,
+  stdpop = esp2013,
+  method = "static"
 )
 
 }

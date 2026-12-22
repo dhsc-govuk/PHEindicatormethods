@@ -52,7 +52,8 @@ Suggests:
     readxl (>= 1.4.0),
     rmarkdown (>= 2.28),
     testthat (>= 3.0.0),
-    withr (>= 3.0.0)
+    withr (>= 3.0.0),
+    fingertipsR (>= 1.1.0)
 Roxygen: list(markdown = TRUE)
 VignetteBuilder: knitr
 Config/testthat/edition: 3

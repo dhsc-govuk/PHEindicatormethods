@@ -2,17 +2,17 @@
 #' Calculate years of life lost using calculate_yll
 #'
 #' Calculates years of life lost rates with confidence limits using Dobson &
-#' Byar's (YLL variation) method.
+#' Byar's method.
 #'
-#' @param data data.frame containing the data to be standardised, pre-grouped if
-#'   multiple YLL required; unquoted string; no default
+#' @param data data.frame containing the data to calcuate YLL for, pre-grouped
+#'   if multiple YLL required; unquoted string; no default
 #' @param x field name from data containing the observed number of events for
 #'   each standardisation category (eg ageband) within each grouping set (eg
 #'   area); unquoted string; no default
 #' @param n field name from data containing the populations for each
 #'   standardisation category (eg ageband) within each grouping set (eg area);
 #'   unquoted string; no default
-#' @param yll field name from data containing  the years of life lost for each
+#' @param yll field name from data containing the years of life lost for each
 #'   standardisation category (eg ageband) within each grouping set (eg area)
 #'   unquoted string; no default
 #' @param stdpop field name from data containing the standard populations for
@@ -26,9 +26,12 @@
 #'   CIs; numeric; default 0.95
 #' @param multiplier the multiplier used to express the final values (eg 100,000
 #'   = rate per 100,000); numeric; default 100,000
+#' @param method the method used to calculate the YLL, either `static` or
+#'   `dynamic`, identifying whether the baseline age-specific YLLs passed to
+#'   the function use a fixed or dynamic LE. Default = NULL.
 #'
 #' @return When type = "full", returns a tibble of total counts, total
-#'   populations, directly standardised rates, lower confidence limits, upper
+#'   populations, YLL aggregate values, lower confidence limits, upper
 #'   confidence limits, confidence level, statistic and method for each grouping
 #'   set
 #'
@@ -60,7 +63,8 @@
 #'   x = obs,
 #'   n = pop,
 #'   yll = YLL_Baseline_LE75,
-#'   stdpop = esp2013
+#'   stdpop = esp2013,
+#'   method = "static"
 #' )
 #'
 #' @section Notes: For total counts >= 10 Byar's method (1) is applied using the
@@ -94,10 +98,11 @@ calculate_yll <- function(data,
     missing(x) |
     missing(n) |
     missing(yll) |
-    missing(stdpop)) {
+    missing(stdpop) |
+    missing(method)) {
     stop(paste0(
-      "function calculate_yll requires at least 5 arguments: data, ",
-      "x, n, yll, stdpop"
+      "function calculate_yll requires at least 6 arguments: data, ",
+      "x, n, yll, stdpop, method"
     ))
   }
 
@@ -126,6 +131,28 @@ calculate_yll <- function(data,
   # check same number of rows per group
   if (n_distinct(select(ungroup(count(data)), n)) != 1) {
     stop("data must contain the same number of rows for each group")
+  }
+
+  # check method is valid
+  if (!method %in% c("static", "dynamic")) {
+    stop(
+      paste0(
+        "method must be provided as either static or dynamic to reflect ",
+        "whether the age-specific ylls passed to the function are based on ",
+        "static or dynamic LEs"
+      )
+    )
+  }
+
+  # if using the baseline LEs provided, check method is appropriate
+  if (yll %in% c("YLL_Baseline_LE75", "WYLL_Baseline_LE65") &
+      method != "static") {
+    stop(
+      paste0(
+        "Baseline age-specific YLLs based on a static LE have been used, ",
+        "but method is not provided as 'static'."
+      )
+    )
   }
 
   # hard-code field names
@@ -199,8 +226,8 @@ calculate_yll <- function(data,
     select(-"err_frac") %>%
     mutate(
       confidence = paste0(confidence * 100, "%", collapse = ", "),
-      statistic = paste("dsr per", format(multiplier, scientific = F)),
-      method = " variation"
+      statistic = "years of life lost",
+      method = method
     )
 
   # rename or drop confidence limits depending whether 1 or 2 CIs requested
