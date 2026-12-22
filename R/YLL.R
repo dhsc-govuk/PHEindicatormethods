@@ -1,7 +1,8 @@
 # -------------------------------------------------------------------------------------------------
 #' Calculate years of life lost using calculate_yll
 #'
-#' Calculates years of life lost rates with confidence limits using Dobson & Byar's (YLL variation) method.
+#' Calculates years of life lost rates with confidence limits using Dobson &
+#' Byar's (YLL variation) method.
 #'
 #' @param data data.frame containing the data to be standardised, pre-grouped if
 #'   multiple YLL required; unquoted string; no default
@@ -11,9 +12,9 @@
 #' @param n field name from data containing the populations for each
 #'   standardisation category (eg ageband) within each grouping set (eg area);
 #'   unquoted string; no default
-#'  @param yll field name from data containing  the years of life lost for
-#'  each standardisation category (eg ageband) within each grouping set (eg area)
-#'  unquoted string; no default
+#' @param yll field name from data containing  the years of life lost for each
+#'   standardisation category (eg ageband) within each grouping set (eg area)
+#'   unquoted string; no default
 #' @param stdpop field name from data containing the standard populations for
 #'   each age band; unquoted string; no default
 #' @param type defines the data and metadata columns to be included in output;
@@ -21,8 +22,8 @@
 #'   all data and metadata); quoted string; default = "full"
 #' @param confidence the required level of confidence expressed as a number
 #'   between 0.9 and 1 or a number between 90 and 100 or can be a vector of 0.95
-#'   and 0.998, for example, to output both 95 percent and 99.8 percent percent CIs; numeric;
-#'   default 0.95
+#'   and 0.998, for example, to output both 95 percent and 99.8 percent percent
+#'   CIs; numeric; default 0.95
 #' @param multiplier the multiplier used to express the final values (eg 100,000
 #'   = rate per 100,000); numeric; default 100,000
 #'
@@ -36,17 +37,42 @@
 #' @export
 #'
 #' @examples
+#' library(dplyr)
+#' df <- data.frame(
+#'   indicatorid = rep(c(1234, 5678), each = 19 * 2 * 3),
+#'   year = rep(2023:2025, each = 19 * 2),
+#'   sex = rep(rep(c("Male", "Female"), each = 19), 3),
+#'   ageband = rep(c(0,5,10,15,20,25,30,35,40,45,
+#'                   50,55,60,65,70,75,80,85,90), times = 6),
+#'   obs = sample(200, 19 * 2 * 3 * 4, replace = TRUE),
+#'   pop = sample(10000:20000, 19 * 2 * 3 * 4, replace = TRUE),
+#'   esp2013 = rep(esp2013, 24)
+#' ) |>
+#' left_join(
+#'   YLL_BaselineLEs_5yr,
+#'   by = c("ageband" = "AgeBandMin",
+#'          "sex" = "Sex_char")
+#' ) |>
+#' group_by(indicatorid, year, sex)
 #'
-#' @section Notes: For total counts >= 10 Byar's method (1) is applied using
-#'   the \code{\link{byars_lower}} and \code{\link{byars_upper}} functions.
-#'   When the total count is < 10 YLL are not reliable and will therefore not
-#'   be calculated.
+#' calculate_yll(
+#'   data = df,
+#'   x = obs,
+#'   n = pop,
+#'   yll = YLL_Baseline_LE75,
+#'   stdpop = esp2013
+#' )
 #'
-#' @references
-#' (1) Breslow NE, Day NE. Statistical methods in cancer research,
-#'  volume II: The design and analysis of cohort studies. Lyon: International
-#'  Agency for Research on Cancer, World Health Organisation; 1987. \cr \cr
-#' (2) Dobson A et al. Confidence intervals for weighted sums of Poisson parameters. Stat Med 1991;10:457-62.
+#' @section Notes: For total counts >= 10 Byar's method (1) is applied using the
+#'   \code{\link{byars_lower}} and \code{\link{byars_upper}} functions. When the
+#'   total count is < 10 YLL are not reliable and will therefore not be
+#'   calculated.
+#'
+#' @references (1) Breslow NE, Day NE. Statistical methods in cancer research,
+#' volume II: The design and analysis of cohort studies. Lyon: International
+#' Agency for Research on Cancer, World Health Organisation; 1987. \cr \cr (2)
+#' Dobson A et al. Confidence intervals for weighted sums of Poisson parameters.
+#' Stat Med 1991;10:457-62.
 #'
 #'
 #' @family PHEindicatormethods package functions
@@ -61,12 +87,18 @@ calculate_yll <- function(data,
                           type = "full",
                           confidence = 0.95,
                           multiplier = 100000) {
-
-# Validate arguments ---------------------------------------------------------
+  # Validate arguments ---------------------------------------------------------
 
   # check required arguments present
-  if (missing(data) | missing(x) | missing(n) | missing(yll) | missing(stdpop)) {
-    stop("function calculate_yll requires at least 5 arguments: data, x, n, yll, stdpop")
+  if (missing(data) |
+    missing(x) |
+    missing(n) |
+    missing(yll) |
+    missing(stdpop)) {
+    stop(paste0(
+      "function calculate_yll requires at least 5 arguments: data, ",
+      "x, n, yll, stdpop"
+    ))
   }
 
   # check columns exist in data.frame
@@ -92,7 +124,7 @@ calculate_yll <- function(data,
   }
 
   # check same number of rows per group
-  if (n_distinct(select(ungroup(count(data)),n)) != 1) {
+  if (n_distinct(select(ungroup(count(data)), n)) != 1) {
     stop("data must contain the same number of rows for each group")
   }
 
@@ -106,19 +138,24 @@ calculate_yll <- function(data,
     )
 
   # validate arguments
-  if (any(pull(data, x ) < 0, na.rm=TRUE)) {
+  if (any(pull(data, x) < 0, na.rm = TRUE)) {
     stop("numerators must all be greater than or equal to zero")
-  } else if (any(pull(data, n ) <= 0)) {
+  } else if (any(pull(data, n) <= 0)) {
     stop("denominators must all be greater than zero")
   } else if (!(type %in% c("value", "lower", "upper", "standard", "full"))) {
     stop("type must be one of value, lower, upper, standard or full")
-  } else if (length(confidence) >2) {
+  } else if (length(confidence) > 2) {
     stop("a maximum of two confidence levels can be provided")
   } else if (length(confidence) == 2) {
     if (!(confidence[1] == 0.95 & confidence[2] == 0.998)) {
-      stop("two confidence levels can only be produced if they are specified as 0.95 and 0.998")
+      stop(paste0(
+        "two confidence levels can only be produced if they are specified ",
+        "as 0.95 and 0.998"
+      ))
     }
-  } else if ((confidence < 0.9)|(confidence > 1 & confidence < 90)|(confidence > 100)) {
+  } else if ((confidence < 0.9) |
+    (confidence > 1 & confidence < 90) |
+    (confidence > 100)) {
     stop("confidence level must be between 90 and 100 or between 0.9 and 1")
   }
 
@@ -129,79 +166,100 @@ calculate_yll <- function(data,
   conf2 <- confidence[2]
 
   # calculate YLL and CIs
-    ylls <- data %>%
-      mutate(yll=(yll * x *stdpop / sum(stdpop) / n),
-      #mutate(yll=(yll * x *(stdpop/n)),
-             #numerator=(yll * x ),
-      err_frac = (yll/x)^2 * x) |>
-             #err_frac =((stdpop/n)^2) * x * ((yll)^2)) %>%
-      summarise(total_count = sum(x),
-      #summarise(total_count = sum(numerator),
-                total_pop = sum(n),
+  ylls <- data %>%
+    mutate(
+      yll = (yll * x * stdpop / sum(stdpop) / n),
+      err_frac = (yll / x)^2 * x
+    ) |>
+    summarise(
+      total_count = sum(x),
+      total_pop = sum(n),
       value = sum(yll) * multiplier,
-                #value = sum(yll),
-                err_frac = sum(err_frac),
-                lowercl = value + (sqrt((err_frac/sum(x, na.rm=TRUE))) *
-        (byars_lower(sum(x, na.rm=TRUE), conf1) - sum(x, na.rm=TRUE)) * multiplier),
-                  #(byars_lower(sum(x, na.rm=TRUE), conf1) - sum(x, na.rm=TRUE)),
-                uppercl = value + (sqrt((err_frac/sum(x, na.rm=TRUE))) *
-      (byars_upper(sum(x, na.rm=TRUE), conf1) - sum(x, na.rm=TRUE)) * multiplier),
-                  #(byars_upper(sum(x, na.rm=TRUE), conf1) - sum(x, na.rm=TRUE)),
-                lower99_8cl = case_when(
-                  is.na(conf2) ~ NA_real_,
-                  .default = value + (sqrt((err_frac/sum(x, na.rm=TRUE))) *
-                    (byars_lower(sum(x, na.rm=TRUE), min(conf2, 1, na.rm = TRUE)) - sum(x, na.rm=TRUE)) * multiplier)
-                  #(byars_lower(sum(x, na.rm=TRUE), min(conf2, 1, na.rm = TRUE)) - sum(x, na.rm=TRUE))
-                  ),
-                upper99_8cl = case_when(
-                  is.na(conf2) ~ NA_real_,
-                  .default = value + (sqrt((err_frac/sum(x, na.rm=TRUE)))*
-                    (byars_upper(sum(x, na.rm=TRUE), min(conf2, 1, na.rm = TRUE)) - sum(x, na.rm=TRUE)) * multiplier)
-                     #(byars_upper(sum(x, na.rm=TRUE), min(conf2, 1, na.rm = TRUE)) - sum(x, na.rm=TRUE))
-                  ),
-                .groups = "keep") %>%
-      select(-err_frac) %>%
-      mutate(confidence = paste0(confidence * 100, "%", collapse = ", "),
-             statistic = paste("dsr per",format(multiplier,scientific=F)),
-             method = " variation")
+      err_frac = sum(.data$err_frac),
+      lowercl = .data$value + (sqrt((.data$err_frac / sum(x, na.rm = TRUE))) *
+        (byars_lower(sum(x, na.rm = TRUE), conf1) -
+          sum(x, na.rm = TRUE)) * multiplier),
+      uppercl = .data$value + (sqrt((.data$err_frac / sum(x, na.rm = TRUE))) *
+        (byars_upper(sum(x, na.rm = TRUE), conf1) -
+          sum(x, na.rm = TRUE)) * multiplier),
+      lower99_8cl = case_when(
+        is.na(conf2) ~ NA_real_,
+        .default = .data$value + (sqrt((.data$err_frac / sum(x, na.rm = TRUE))) *
+          (byars_lower(sum(x, na.rm = TRUE), min(conf2, 1, na.rm = TRUE)) -
+            sum(x, na.rm = TRUE)) * multiplier)
+      ),
+      upper99_8cl = case_when(
+        is.na(conf2) ~ NA_real_,
+        .default = .data$value + (sqrt((.data$err_frac / sum(x, na.rm = TRUE))) *
+          (byars_upper(sum(x, na.rm = TRUE), min(conf2, 1, na.rm = TRUE)) -
+            sum(x, na.rm = TRUE)) * multiplier)
+      ),
+      .groups = "keep"
+    ) %>%
+    select(-"err_frac") %>%
+    mutate(
+      confidence = paste0(confidence * 100, "%", collapse = ", "),
+      statistic = paste("dsr per", format(multiplier, scientific = F)),
+      method = " variation"
+    )
 
   # rename or drop confidence limits depending whether 1 or 2 CIs requested
-    if (!is.na(conf2)) {
-      names(ylls)[names(dsrs) == "lowercl"] <- "lower95_0cl"
-      names(ylls)[names(dsrs) == "uppercl"] <- "upper95_0cl"
-    } else {
-      ylls <- ylls %>%
-        select(!c("lower99_8cl", "upper99_8cl"))
-    }
-
+  if (!is.na(conf2)) {
+    names(ylls)[names(ylls) == "lowercl"] <- "lower95_0cl"
+    names(ylls)[names(ylls) == "uppercl"] <- "upper95_0cl"
+  } else {
     ylls <- ylls %>%
-      mutate(across(c("value", starts_with("upper"), starts_with("lower")),
-                    function(x) if_else(.data$total_count < 10, NA_real_, x)),
-             statistic = if_else(.data$total_count < 10,
-                                 "yll NA for total count < 10",
-                                 .data$statistic))
+      select(!c("lower99_8cl", "upper99_8cl"))
+  }
+
+  ylls <- ylls %>%
+    mutate(
+      across(
+        c(
+          "value",
+          starts_with("upper"),
+          starts_with("lower")
+        ),
+        function(x) {
+          if_else(
+            .data$total_count < 10,
+            NA_real_,
+            x
+          )
+        }
+      ),
+      statistic = if_else(
+        .data$total_count < 10,
+        "yll NA for total count < 10",
+        .data$statistic
+      )
+    )
 
 
   # drop fields not required based on value of type argument
-    if (type == "lower") {
-      ylls <- ylls %>%
-        select(!c("total_count", "total_pop", "value", starts_with("upper"),
-               "confidence", "statistic", "method"))
-    } else if (type == "upper") {
-      ylls <- ylls %>%
-        select(!c("total_count", "total_pop", "value", starts_with("lower"),
-                  "confidence", "statistic", "method"))
-    } else if (type == "value") {
-      ylls <- ylls %>%
-        select(!c("total_count", "total_pop", "value", starts_with("lower"),starts_with("upper"),
-                  "confidence", "statistic", "method"))
-    } else if (type == "standard") {
-      ylls<- ylls %>%
-        select(!c("confidence", "statistic", "method"))
-    }
+  if (type == "lower") {
+    ylls <- ylls %>%
+      select(!c(
+        "total_count", "total_pop", "value", starts_with("upper"),
+        "confidence", "statistic", "method"
+      ))
+  } else if (type == "upper") {
+    ylls <- ylls %>%
+      select(!c(
+        "total_count", "total_pop", "value", starts_with("lower"),
+        "confidence", "statistic", "method"
+      ))
+  } else if (type == "value") {
+    ylls <- ylls %>%
+      select(!c(
+        "total_count", "total_pop", "value", starts_with("lower"),
+        starts_with("upper"), "confidence", "statistic", "method"
+      ))
+  } else if (type == "standard") {
+    ylls <- ylls %>%
+      select(!c("confidence", "statistic", "method"))
+  }
 
 
   return(ylls)
-
 }
-

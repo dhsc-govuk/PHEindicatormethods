@@ -55,6 +55,7 @@ Other PHEindicatormethods package functions:
 \code{\link[=calculate_dsr]{calculate_dsr()}},
 \code{\link[=calculate_funnel_limits]{calculate_funnel_limits()}},
 \code{\link[=calculate_funnel_points]{calculate_funnel_points()}},
+\code{\link[=calculate_yll]{calculate_yll()}},
 \code{\link[=phe_dsr]{phe_dsr()}},
 \code{\link[=phe_life_expectancy]{phe_life_expectancy()}},
 \code{\link[=phe_proportion]{phe_proportion()}},

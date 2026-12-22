@@ -1,3 +1,6 @@
+## PHEindicatormethods v2.1.2.WIP
+Adds calculate_yll function for years of life lost.
+
 ## PHEindicatormethods v2.1.2
 Allows phe_life_expectancy function to be executed with any number of agebands. 
 

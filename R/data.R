@@ -71,3 +71,41 @@
 #' @format A data table
 #'
 "prevalence_data"
+
+#' YLL baseline LEs for 5yr age intervals
+#'
+#' Recommended baseline life expectancy values for YLLs
+#'
+#' A data table of Life Expectancy values for 5-year age bands that can be
+#' passed to the calculate_yll function when using 5-year age bands.
+#' Alternatively,the user can provide their own.
+#'
+#' @docType data
+#'
+#' @usage data(YLL_BaselineLEs_5yr)
+#'
+#' @examples
+#' YLL_BaselineLEs_5yr
+#'
+#' @format A data table
+#'
+"YLL_BaselineLEs_5yr"
+
+#' YLL baseline LEs for single year age intervals
+#'
+#' Recommended baseline life expectancy values for YLLs
+#'
+#' A data table of Life Expectancy values for single year age bands that can be
+#' passed to the calculate_yll function when using single year age bands.
+#' Alternatively,the user can provide their own.
+#'
+#' @docType data
+#'
+#' @usage data(YLL_BaselineLEs_singleyear)
+#'
+#' @examples
+#' YLL_BaselineLEs_singleyear
+#'
+#' @format A data table
+#'
+"YLL_BaselineLEs_singleyear"
