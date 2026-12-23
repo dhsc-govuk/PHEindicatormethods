@@ -160,16 +160,16 @@ phe_proportion <- function(data, x, n, type="full", confidence=0.95, multiplier=
         # generate output in required format
         if (type == "lower") {
             phe_proportion <- phe_proportion |>
-                select(!c("value", "uppercl", "confidence", "statistic", "method"))
+                select(!any_of(c("value", "uppercl", "confidence", "statistic", "method")))
         } else if (type == "upper") {
             phe_proportion <- phe_proportion |>
-                select(!c("value", "lowercl", "confidence", "statistic", "method"))
+                select(!any_of(c("value", "lowercl", "confidence", "statistic", "method")))
         } else if (type == "value") {
-            phe_proportion<- phe_proportion |>
-                select(!c("lowercl", "uppercl", "confidence", "statistic", "method"))
+            phe_proportion <- phe_proportion |>
+                select(!any_of(c("lowercl", "uppercl", "confidence", "statistic", "method")))
         } else if (type == "standard") {
             phe_proportion <- phe_proportion |>
-                select(!c("confidence", "statistic", "method"))
+                select(!any_of(c("confidence", "statistic", "method")))
         }
 
     }
