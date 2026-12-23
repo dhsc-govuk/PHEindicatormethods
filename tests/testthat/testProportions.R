@@ -85,6 +85,26 @@ test_that("proportions and CIs calculate correctly",{
                data.frame(select(slice(test_Prop_g_results_no_CI,1:8),1:4,8)),
                ignore_attr = TRUE, info="test no CIs")
 
+  expect_equal(data.frame(phe_proportion(slice(test_Prop_g_results,1:8)[1:3], Numerator, Denominator,
+                                         type = "standard", confidence = NA)),
+               data.frame(select(slice(test_Prop_g_results_no_CI,1:8),1:4)),
+               ignore_attr = TRUE, info="test no CIs, standard")
+
+  expect_equal(data.frame(phe_proportion(slice(test_Prop_g_results,1:8)[1:3], Numerator, Denominator,
+                                         type = "value", confidence = NA)),
+               data.frame(select(slice(test_Prop_g_results_no_CI,1:8),1:4)),
+               ignore_attr = TRUE, info="test no CIs, value")
+
+  expect_equal(data.frame(phe_proportion(slice(test_Prop_g_results,1:8)[1:3], Numerator, Denominator,
+                                         type = "lower", confidence = NA)),
+               data.frame(select(slice(test_Prop_g_results_no_CI,1:8),1:3)),
+               ignore_attr = TRUE, info="test no CIs, lower")
+
+  expect_equal(data.frame(phe_proportion(slice(test_Prop_g_results,1:8)[1:3], Numerator, Denominator,
+                                         type = "upper", confidence = NA)),
+               data.frame(select(slice(test_Prop_g_results_no_CI,1:8),1:3)),
+               ignore_attr = TRUE, info="test no CIs, upper")
+
 })
 
 
